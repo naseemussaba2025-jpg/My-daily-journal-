@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6eee9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Journal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>My Little Journal</title>
+<style>
+:root{--bg:#f8f2ee;--paper:#fffdfa;--ink:#493b36;--muted:#8c7b73;--rose:#d9aaa5;--rose2:#f1dedb;--line:#eaded8;--green:#71816c;--shadow:0 8px 26px #6b51400d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:24px 20px 12px;max-width:760px;margin:auto}h1{font-family:Georgia,serif;font-size:29px;font-weight:500;margin:0 0 4px}.sub{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:8px 16px 100px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 18px}.tab{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:11px 4px;color:var(--muted);font-size:12px}.tab.active{background:var(--rose2);color:var(--ink);border-color:#dfc1bb}
+.panel{display:none}.panel.active{display:block}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}h2{font:500 21px Georgia,serif;margin:0 0 12px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.big{font:500 27px Georgia,serif}.label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffefa;color:var(--ink);font:inherit;outline:none}textarea{min-height:100px;resize:vertical}button{border:0;border-radius:12px;padding:12px 15px;background:var(--rose);color:#3f302c;font-weight:600;font-size:14px}button.secondary{background:var(--rose2)}button.ghost{background:transparent;border:1px solid var(--line)}button.danger{background:#f3e0dd;color:#8a4038}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.entry{padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.pill{display:inline-block;background:#f4e8e3;padding:5px 9px;border-radius:20px;font-size:11px;color:var(--muted)}.empty{color:var(--muted);font-size:13px;padding:12px 0}.small{font-size:12px}.footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 10px}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="row between"><div><h1>My Little Journal <span aria-hidden="true">🌷</span></h1><div class="sub" id="todayLabel"></div></div><span class="pill">Your private space</span></div>
+</header>
+<main>
+ <nav class="tabs" aria-label="Sections">
+  <button class="tab active" data-tab="home">🏡<br>Home</button>
+  <button class="tab" data-tab="expenses">💸<br>Expenses</button>
+  <button class="tab" data-tab="diary">📖<br>Diary</button>
+  <button class="tab" data-tab="calendar">🗓️<br>Entries</button>
+ </nav>
+ <section class="panel active" id="home">
+  <div class="card"><div class="muted small">TODAY'S SPENDING</div><div class="big" id="todayTotal">₹0</div><div class="muted small" id="todayCount">No expenses added yet</div></div>
+  <div class="card"><h2>Today's little moments</h2><div id="todayPreview" class="empty">Your story for today is waiting to be written.</div><button class="secondary" onclick="showTab('diary')">Write today's diary</button></div>
+  <div class="card"><h2>This month</h2><div class="row between"><span class="muted">Total expenses</span><strong id="monthTotal">₹0</strong></div><div class="row between" style="margin-top:9px"><span class="muted">Diary entries</span><strong id="entryCount">0</strong></div></div>
+  <div class="card"><h2>A gentle reminder ❤️</h2><p class="muted small">A few lines a day can become lovely memories later. There is no need to make every entry perfect.</p></div>
+ </section>
+ <section class="panel" id="expenses">
+  <div class="card"><h2>Add an expense</h2>
+   <form id="expenseForm">
+    <label class="label" for="expDate">Date</label><input id="expDate" type="date" required>
+    <div class="grid2"><div><label class="label" for="expAmount">Amount (₹)</label><input id="expAmount" type="number" min="0.01" step="0.01" placeholder="250" required></div><div><label class="label" for="expCategory">Category</label><select id="expCategory"><option>Food</option><option>Groceries</option><option>Transport</option><option>Shopping</option><option>Health</option><option>Home</option><option>Bills</option><option>Family</option><option>Other</option></select></div></div>
+    <label class="label" for="expNote">What was it for?</label><input id="expNote" placeholder="Lunch, vegetables, auto...">
+    <button style="margin-top:14px;width:100%">Save expense</button>
+   </form>
+  </div>
+  <div class="card"><div class="row between"><h2>Expense history</h2><strong id="allExpenseTotal">₹0</strong></div><div id="expenseList" class="empty">No expenses yet.</div></div>
+ </section>
+ <section class="panel" id="diary">
+  <div class="card"><h2>Today's diary</h2>
+   <form id="diaryForm">
+    <label class="label" for="diaryDate">Date</label><input id="diaryDate" type="date" required>
+    <label class="label" for="events">Today's events</label><textarea id="events" placeholder="What happened today? Where did you go? Who did you meet?"></textarea>
+    <label class="label" for="mood">My mood</label><select id="mood"><option>😊 Happy</option><option>🥰 Excited</option><option>😌 Peaceful</option><option>😴 Tired</option><option>😔 Sad</option><option>😟 Anxious</option><option>🤍 Mixed feelings</option></select>
+    <label class="label" for="thoughts">Thoughts & feelings</label><textarea id="thoughts" placeholder="Anything on your mind..."></textarea>
+    <label class="label" for="gratitude">Grateful for</label><textarea id="gratitude" style="min-height:65px" placeholder="One or more things I am grateful for..."></textarea>
+    <button style="margin-top:14px;width:100%">Save diary entry</button>
+   </form>
+  </div>
+ </section>
+ <section class="panel" id="calendar">
+  <div class="card"><h2>Past entries</h2><label class="label" for="filterMonth">Choose month</label><input type="month" id="filterMonth"><div id="historyList" class="empty">Your saved entries will appear here.</div></div>
+  <div class="card"><h2>Your data</h2><p class="muted small">Your entries are saved in this browser on this device. Export a backup regularly, especially before clearing browser data or changing phones.</p><div class="row"><button class="secondary" id="exportBtn">Export backup</button><button class="ghost" id="importBtn">Import backup</button></div><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+ </section>
+ <div class="footer">Made for your everyday moments · Stored on this device</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem('littleJournalData'))||{expenses:[],entries:[]}}catch(e){return{expenses:[],entries:[]}}}
+function save(){localStorage.setItem('littleJournalData',JSON.stringify(data));render()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function dateText(s){if(!s)return '';return new Date(s+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));if(name==='calendar')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('expDate').value=today();$('diaryDate').value=today();$('filterMonth').value=today().slice(0,7);
+$('expenseForm').addEventListener('submit',e=>{e.preventDefault();data.expenses.unshift({id:Date.now(),date:$('expDate').value,amount:Number($('expAmount').value),category:$('expCategory').value,note:$('expNote').value.trim()});$('expAmount').value='';$('expNote').value='';save()});
+$('diaryForm').addEventListener('submit',e=>{e.preventDefault();const entry={date:$('diaryDate').value,events:$('events').value.trim(),mood:$('mood').value,thoughts:$('thoughts').value.trim(),gratitude:$('gratitude').value.trim()};const i=data.entries.findIndex(x=>x.date===entry.date);if(i>=0)data.entries[i]=entry;else data.entries.unshift(entry);save();alert('Your diary entry is saved on this device.');});
+$('filterMonth').addEventListener('change',renderHistory);
+function render(){const t=today(), month=t.slice(0,7), te=data.expenses.filter(x=>x.date===t), me=data.expenses.filter(x=>x.date.startsWith(month));$('todayTotal').textContent=money(te.reduce((a,x)=>a+x.amount,0));$('todayCount').textContent=te.length?te.length+' expense(s) recorded':'No expenses added yet';$('monthTotal').textContent=money(me.reduce((a,x)=>a+x.amount,0));$('entryCount').textContent=data.entries.length;
+$('allExpenseTotal').textContent=money(data.expenses.reduce((a,x)=>a+x.amount,0));
+$('expenseList').innerHTML=data.expenses.length?data.expenses.map(x=>`<div class="entry row between"><div><strong>${esc(x.note||x.category)}</strong><div class="small muted">${dateText(x.date)} · ${esc(x.category)}</div></div><div class="row"><strong>${money(x.amount)}</strong><button class="ghost" aria-label="Delete expense" onclick="deleteExpense(${x.id})">×</button></div></div>`).join(''):'<div class="empty">No expenses yet.</div>';
+const entry=data.entries.find(x=>x.date===t);$('todayPreview').innerHTML=entry?`<span class="pill">${esc(entry.mood)}</span><p>${esc(entry.events||entry.thoughts||'A quiet day recorded.')}</p>`:'Your story for today is waiting to be written.';
+renderHistory()}
+function renderHistory(){const m=$('filterMonth').value;const entries=data.entries.filter(x=>!m||x.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));$('historyList').innerHTML=entries.length?entries.map(x=>`<div class="entry"><div class="row between"><strong>${dateText(x.date)}</strong><span class="pill">${esc(x.mood)}</span></div>${x.events?`<p>${esc(x.events)}</p>`:''}${x.thoughts?`<p class="muted">${esc(x.thoughts)}</p>`:''}${x.gratitude?`<div class="small">❤️ ${esc(x.gratitude)}</div>`:''}<button class="ghost small" onclick="editEntry('${x.date}')">Edit entry</button></div>`).join(''):'<div class="empty">No diary entries for this month yet.</div>'}
+function editEntry(d){const x=data.entries.find(a=>a.date===d);if(!x)return;$('diaryDate').value=x.date;$('events').value=x.events;$('mood').value=x.mood;$('thoughts').value=x.thoughts;$('gratitude').value=x.gratitude;showTab('diary')}
+function deleteExpense(id){if(confirm('Delete this expense?')){data.expenses=data.expenses.filter(x=>x.id!==id);save()}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-little-journal-backup.json';a.click();URL.revokeObjectURL(a.href)});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.expenses)||!Array.isArray(d.entries))throw Error();if(confirm('Replace current diary data with this backup?')){data=d;save();alert('Backup imported.')}}catch(err){alert('That backup file could not be read.')}e.target.value=''});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
